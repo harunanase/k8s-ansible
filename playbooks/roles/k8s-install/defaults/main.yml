@@ -1,5 +1,5 @@
 OS: "xUbuntu_22.04"
 
-K8S_REPO_VERSION: "v1.32"
-CRIO_VERSION: "v1.32"
-CRIO_REPO_URL: "https://pkgs.k8s.io/addons:/cri-o:/stable:/{{ CRIO_VERSION }}/deb/"
+K8S_REPO_VERSION: "v1.36"
+CRIO_VERSION: "v1.36"
+CRIO_REPO_URL: "https://download.opensuse.org/repositories/isv:/cri-o:/stable:/{{ CRIO_VERSION }}/deb/"
