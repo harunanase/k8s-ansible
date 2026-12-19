@@ -65,13 +65,14 @@
       - software-properties-common
     update_cache: true
       
+# Ubuntu 24.04+ forbids system-wide pip installs (PEP 668): use the distro packages.
+# kubernetes.core needs only kubernetes, pyyaml and jsonpatch (openshift is no longer used).
 - name: Install pre-require python packages
-  pip:
-    name:
-      - openshift
-      - pyyaml
-      - kubernetes 
-      - jsonpatch
+  apt:
+    pkg:
+      - python3-kubernetes
+      - python3-yaml
+      - python3-jsonpatch
 
 - name: Create keyrings folder
   file:
@@ -79,16 +80,15 @@
     state: directory
     mode: '0755'
 
+# apt-key is gone in Ubuntu 26.04: dearmor the key into the keyring file directly.
 - name: Add Kubernetes GPG key
-  apt_key:
-    url: "https://pkgs.k8s.io/core:/stable:/{{ K8S_REPO_VERSION }}/deb/Release.key"
-    keyring: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+  shell: curl -fsSL https://pkgs.k8s.io/core:/stable:/{{ K8S_REPO_VERSION }}/deb/Release.key | gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
+# Whole file, not lineinfile: a version bump must replace the old repo line, not add a second one.
 - name: Add Kubernetes apt repo
-  lineinfile:
-    path: /etc/apt/sources.list.d/kubernetes.list
-    line: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/{{ K8S_REPO_VERSION }}/deb/ /"
-    create: yes
+  copy:
+    dest: /etc/apt/sources.list.d/kubernetes.list
+    content: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/{{ K8S_REPO_VERSION }}/deb/ /\n"
     mode: '0644'
 
 - name: Install CRI-O

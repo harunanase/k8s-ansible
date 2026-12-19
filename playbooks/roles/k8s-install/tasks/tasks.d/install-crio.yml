@@ -1,13 +1,13 @@
 - name: Add CRI-O key
   become: true
-  shell: curl -fsSL {{ CRIO_REPO_URL }}Release.key | gpg --dearmor -o /etc/apt/trusted.gpg.d/cri-o-apt-keyring.gpg
+  shell: curl -fsSL {{ CRIO_REPO_URL }}Release.key | gpg --dearmor --yes -o /etc/apt/trusted.gpg.d/cri-o-apt-keyring.gpg
 
+# Whole file, not lineinfile: a version bump must replace the old repo line, not add a second one.
 - name: Config CRI-O repo
   become: true
-  lineinfile:
-    path: '/etc/apt/sources.list.d/cri-o.list'
-    line: 'deb [signed-by=/etc/apt/trusted.gpg.d/cri-o-apt-keyring.gpg] {{ CRIO_REPO_URL }} /'
-    create: yes
+  copy:
+    dest: '/etc/apt/sources.list.d/cri-o.list'
+    content: "deb [signed-by=/etc/apt/trusted.gpg.d/cri-o-apt-keyring.gpg] {{ CRIO_REPO_URL }} /\n"
     mode: '0644'
 
 
