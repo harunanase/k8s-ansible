@@ -12,7 +12,7 @@
     state: absent
     regexp: 'swap'
 
-- name: Config k8s needed modules (overlay2, br_netfilter)
+- name: Config k8s needed modules (overlay, br_netfilter)
   template:
     src: module-k8s.conf.j2
     dest: /etc/modules-load.d/k8s.conf
@@ -27,6 +27,29 @@
     mode: '0644'
     owner: root
     group: root
+
+- name: Check whether initramfs is built by dracut
+  stat:
+    path: /usr/bin/dracut
+  register: dracut_bin
+
+# Ubuntu 26.04 cloud images build the initramfs with dracut including network modules: the NIC
+# gets a DHCP lease before cloud-init renames ens18 -> eth0, the rename fails ("busy") and the
+# static IP is never applied. Root is on local disk, so the initramfs needs no network.
+- name: Omit network modules from dracut initramfs
+  copy:
+    dest: /etc/dracut.conf.d/90-no-network.conf
+    content: |
+      omit_dracutmodules+=" net-lib systemd-networkd "
+    mode: '0644'
+    owner: root
+    group: root
+  when: dracut_bin.stat.exists
+  register: dracut_conf
+
+- name: Rebuild initramfs without network modules
+  command: update-initramfs -u -k all
+  when: dracut_conf is changed
 
 - name: Reboot, apply swapoff, modules, and sysctl
   reboot:
