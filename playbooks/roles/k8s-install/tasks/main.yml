@@ -94,12 +94,14 @@
 - name: Install CRI-O
   include_tasks: "{{ role_path }}/tasks/tasks.d/install-crio.yml"
 
-- name: Install kubelet kubeadm kubectl
+# cri-tools (crictl) is no longer pulled in as a dependency on Ubuntu 26.04: install it explicitly.
+- name: Install kubelet kubeadm kubectl cri-tools
   apt:
     pkg:
       - kubelet
       - kubeadm
       - kubectl
+      - cri-tools
     update_cache: true
 
 - name: Upgrade all packages
