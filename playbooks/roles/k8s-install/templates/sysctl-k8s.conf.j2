@@ -3,6 +3,7 @@ net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward                 = 1
 
 # Ubuntu 26.04 (kernel 7.0.0-42+, LP #2172640): with this set to 1, containers run as
-# crio-default//&unconfined and the profile blocks signals/ptrace inside the container
+# <runtime profile>//&unconfined (crio-default, cri-containerd.apparmor.d) and the profile blocks
+# signals/ptrace inside the container
 # (nginx reload, mysql init, keepalived reload fail). "-" ignores it on kernels without the key.
 -kernel.apparmor_restrict_unprivileged_unconfined = 0

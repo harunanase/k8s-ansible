@@ -1,0 +1,21 @@
+# containerd's sandbox (pause) image must be the one kubeadm expects, else kubeadm warns and pods
+# use another pause image. Needs kubeadm, so it runs after the kube* packages are installed.
+- name: Pause image kubeadm expects
+  shell: kubeadm config images list 2>/dev/null | grep /pause
+  register: kubeadm_pause
+  changed_when: false
+
+- name: containerd sandbox image = kubeadm's pause image
+  become: true
+  replace:
+    path: /etc/containerd/config.toml
+    regexp: '^(\s*sandbox\s*=\s*).*$'
+    replace: "\\1'{{ kubeadm_pause.stdout }}'"
+  register: containerd_sandbox
+
+- name: Restart containerd for the new sandbox image
+  become: true
+  systemd:
+    name: containerd
+    state: restarted
+  when: containerd_sandbox is changed

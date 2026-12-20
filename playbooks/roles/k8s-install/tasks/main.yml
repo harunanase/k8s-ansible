@@ -91,8 +91,14 @@
     content: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/{{ K8S_REPO_VERSION }}/deb/ /\n"
     mode: '0644'
 
-- name: Install CRI-O
-  include_tasks: "{{ role_path }}/tasks/tasks.d/install-crio.yml"
+- name: Check CONTAINER_RUNTIME
+  assert:
+    that: CONTAINER_RUNTIME in ['cri-o', 'containerd']
+    fail_msg: "CONTAINER_RUNTIME must be cri-o or containerd, not {{ CONTAINER_RUNTIME }}"
+
+- name: Install the container runtime
+  include_tasks:
+    file: "{{ role_path }}/tasks/tasks.d/install-{{ 'crio' if CONTAINER_RUNTIME == 'cri-o' else 'containerd' }}.yml"
 
 # cri-tools (crictl) is no longer pulled in as a dependency on Ubuntu 26.04: install it explicitly.
 - name: Install kubelet kubeadm kubectl cri-tools
@@ -103,6 +109,10 @@
       - kubectl
       - cri-tools
     update_cache: true
+
+- name: containerd sandbox image
+  include_tasks: "{{ role_path }}/tasks/tasks.d/containerd-sandbox.yml"
+  when: CONTAINER_RUNTIME == 'containerd'
 
 - name: Upgrade all packages
   apt:
