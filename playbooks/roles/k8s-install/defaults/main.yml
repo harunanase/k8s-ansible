@@ -3,7 +3,7 @@ OS: "xUbuntu_22.04"
 K8S_REPO_VERSION: "v1.37"
 # Container runtime: cri-o (openSUSE repo, minor = CRIO_VERSION) or containerd (Docker's
 # containerd.io; CONTAINERD_VERSION e.g. "2.4.3", empty = newest).
-CONTAINER_RUNTIME: "cri-o"
-CONTAINERD_VERSION: ""
+CONTAINER_RUNTIME: "containerd"
+CONTAINERD_VERSION: "2.4.3"
 CRIO_VERSION: "v1.37"
 CRIO_REPO_URL: "https://download.opensuse.org/repositories/isv:/cri-o:/stable:/{{ CRIO_VERSION }}/deb/"
